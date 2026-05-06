@@ -1,0 +1,63 @@
+const ref = db.ref("clientes");
+
+$("#salvar").click(function () {
+  let nome = $("#nome").val().toUpperCase(); // Sempre cadastrar em letras maiúsculas - .toUpperCase
+  let email = $("#email").val().toLowerCase(); // Sempre cadastrar em letras minúsculas - .toLowerCase
+
+  if (nome === "" || email === "") {
+    alert("Preencha todos os campos");
+    return;
+  }
+
+  ref.push({ nome, email }); // Salvar do database
+  limpar();
+});
+//Ele chama os dados e coloca na tabela e o .on atualiza ela constantemente
+ref.on("value", dados_tabela => {
+  $("#lista").empty();
+
+  $("#lista").append(` 
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>E-mail</th>
+        <th colspan="2">Opções</th>
+        </tr>
+        `);
+
+  //forEach le os dados 
+  dados_tabela.forEach(registro => {
+    let reg = registro.val(); //Let é uma variavel específica para um bloco
+    let id = registro.key;
+
+    //.append adiciona na lista
+    $("#lista").append(` 
+        <tr>
+
+        
+            <td>${id}</td>
+            <td>${reg.nome}</td>
+            <td>${reg.email}</td>
+            <td>
+                <button class = "btn btn-danger btn-sm">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </td>
+            <td>
+                <button class = "btn btn-info btn-sm">
+                    <i class="bi bi-pencil"></i>
+                </button>
+            </td>
+        </tr>
+        
+        `);
+
+  });
+});
+
+function limpar() {
+  $("#nome").val("");
+  $("#email").val("");
+  $("#nome").focus();
+}
+
