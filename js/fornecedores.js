@@ -1,5 +1,9 @@
 const ref = db.ref("fornecedores");
 
+let idcapturado = null; // Variável para armazenar o ID do cliente capturado para edição
+$("#cancelar").hide(); // Esconde o botão de cancelar inicialmente
+
+
 $("#salvar").click(function () {
   let nome = $("#nome").val().toUpperCase();
   let cnpj = $("#cnpj").val();
@@ -11,7 +15,18 @@ $("#salvar").click(function () {
     return;
   }
 
-  ref.push({ nome, cnpj, email, estado });
+  if (idcapturado) { // editar
+    ref.child(idcapturado).update({ nome, cnpj, email, estado });
+    idcapturado = null;
+    $("#salvar").text("Salvar");
+
+    $("#cancelar").hide(); // Esconde o botão de cancelar inicialmente
+    $("#salvar").removeClass("btn-success").addClass("btn-primary");
+    $("#status").text("Registro atualizado");
+
+  } else { //salvar
+    ref.push({ nome, cnpj, email, estado });  // Salvar do database
+  }
 
   limpar();
 });
@@ -60,7 +75,7 @@ ref.on("value", dados_tabela => {
                 </button>
             </td>
             <td>
-                <button class = "btn btn-info btn-sm">
+                <button class = "btn btn-info btn-sm" onclick="editar('${id}', '${reg.nome}', '${reg.cnpj}', '${reg.email}', '${reg.estado}')">
                     <i class="bi bi-pencil"></i>
                 </button>
             </td>
@@ -70,3 +85,17 @@ ref.on("value", dados_tabela => {
 
   });
 });
+
+function editar(id, nome, cnpj, email, estado) { 
+  $("#nome").val(nome);
+  $("#cnpj").val(cnpj);
+  $("#email").val(email);
+  $(`input[name='estado'][value='${estado}']`).prop("checked", true);
+
+  idcapturado = id;
+
+  $("#cancelar").show();
+
+  $("#salvar").text("Atualizar").removeClass("btn-primary").addClass("btn-success");
+  $("#status").text("Editando Registro ...");
+}

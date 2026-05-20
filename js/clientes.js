@@ -1,5 +1,8 @@
 const ref = db.ref("clientes");
 
+let idcapturado = null; // Variável para armazenar o ID do cliente capturado para edição
+$("#cancelar").hide(); // Esconde o botão de cancelar inicialmente
+
 $("#salvar").click(function () {
   let nome = $("#nome").val().toUpperCase(); // Sempre cadastrar em letras maiúsculas - .toUpperCase
   let email = $("#email").val().toLowerCase(); // Sempre cadastrar em letras minúsculas - .toLowerCase
@@ -9,7 +12,21 @@ $("#salvar").click(function () {
     return;
   }
 
-  ref.push({ nome, email }); // Salvar do database
+  if (idcapturado) { // editar
+    //.child é especifico para trabalhar com o FireBase
+    ref.child(idcapturado).update({ nome, email });
+    idcapturado = null;
+    $("#salvar").text("Salvar");
+
+    $("#cancelar").hide(); // Esconde o botão de cancelar inicialmente
+    $("#salvar").removeClass("btn-success").addClass("btn-primary");
+    $("#status").text("Registro atualizado");
+
+  } else { //salvar
+    ref.push({ nome, email });  // Salvar do database
+  }
+
+ 
   limpar();
 });
 //Ele chama os dados e coloca na tabela e o .on atualiza ela constantemente
@@ -44,7 +61,7 @@ ref.on("value", dados_tabela => {
                 </button>
             </td>
             <td>
-                <button class = "btn btn-info btn-sm">
+                <button class = "btn btn-info btn-sm" onclick="editar('${id}', '${reg.nome}', '${reg.email}')">
                     <i class="bi bi-pencil"></i>
                 </button>
             </td>
@@ -59,5 +76,17 @@ function limpar() {
   $("#nome").val("");
   $("#email").val("");
   $("#nome").focus();
+}
+
+function editar(id, nome, email) { 
+  $("#nome").val(nome);
+  $("#email").val(email);
+
+  idcapturado = id;
+
+  $("#cancelar").show();
+
+  $("#salvar").text("Atualizar").removeClass("btn-primary").addClass("btn-success");
+  $("#status").text("Editando Registro ...");
 }
 
